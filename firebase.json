@@ -1,0 +1,27 @@
+{
+  "hosting": {
+    "site": "golf-rounding",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".*",
+      "**/node_modules/**",
+      "functions/**"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  },
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs20"
+  }
+}

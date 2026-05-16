@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem \"C:\\\\Users\\\\chsy6\\\\workspace\\\\Golf_rounding\")",
+      "Bash(Select-Object Name, Length)",
+      "Bash(npx --yes serve . -p 3000)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/index.html)",
+      "Bash(curl *)",
+      "Bash(start *)",
+      "Bash(node --check \"C:\\\\Users\\\\chsy6\\\\workspace\\\\Golf_rounding\\\\script.js\")",
+      "Bash(firebase *)"
+    ]
+  }
+}

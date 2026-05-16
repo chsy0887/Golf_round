@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 배경: 진한 초록 라운드 사각형 -->
+  <rect width="512" height="512" rx="100" fill="#1a5c38"/>
+  <!-- 골드 테두리 -->
+  <rect x="16" y="16" width="480" height="480" rx="88"
+    fill="none" stroke="#d4af37" stroke-width="14" opacity="0.8"/>
+  <!-- ⛳ 이모지 -->
+  <text x="256" y="352"
+    font-size="288"
+    text-anchor="middle"
+    font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">⛳</text>
+</svg>

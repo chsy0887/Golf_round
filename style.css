@@ -1,0 +1,2211 @@
+/* ============================================================
+   style.css - 골프 라운드 기록 앱 스타일
+   컬러 테마: 다크 그린(#1a5c38) + 흰색 카드 + 골드(#d4af37)
+   모바일 우선(Mobile-First) 반응형 디자인
+   ============================================================ */
+
+/* ─── CSS 변수 (테마 색상) ─── */
+:root {
+  --bg-dark:       #0d2318;   /* 앱 전체 배경 (매우 진한 그린) */
+  --green-primary: #1a5c38;   /* 메인 그린 */
+  --green-medium:  #2d7a52;   /* 중간 그린 */
+  --green-light:   #4a9e72;   /* 밝은 그린 */
+  --gold:          #d4af37;   /* 골드 포인트 */
+  --gold-light:    #f0d060;   /* 밝은 골드 */
+  --gold-dark:     #a07c10;   /* 진한 골드 */
+  --white:         #ffffff;
+  --card-bg:       #ffffff;
+  --text-dark:     #1a1a1a;
+  --text-medium:   #444444;
+  --text-muted:    #888888;
+  --border:        #e5e7eb;
+  --shadow:        0 2px 12px rgba(0,0,0,0.12);
+  --shadow-lg:     0 4px 24px rgba(0,0,0,0.20);
+
+  /* 스코어 뱃지 색상 */
+  --eagle-bg:    #fffbf0;
+  --eagle-color: #b8860b;
+  --birdie-bg:   #e3f2fd;
+  --birdie-color:#1565c0;
+  --par-bg:      #e8f5e9;
+  --par-color:   #2e7d32;
+  --bogey-bg:    #fff3e0;
+  --bogey-color: #e65100;
+  --double-bg:   #ffebee;
+  --double-color:#c62828;
+  --triple-bg:   #f3e5f5;
+  --triple-color:#6a1b9a;
+}
+
+/* ─── 기본 리셋 ─── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent; /* 모바일 탭 하이라이트 제거 */
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-dark);
+  min-height: 100dvh;        /* dynamic viewport height (모바일 주소창 고려) */
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+input {
+  font-family: inherit;
+  outline: none;
+}
+
+/* ─── 유틸 ─── */
+.hidden { display: none !important; }
+
+/* ─── 로딩 오버레이 ─── */
+#loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  gap: 16px;
+}
+
+.spinner {
+  width: 48px; height: 48px;
+  border: 4px solid rgba(212,175,55,0.3);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+#loading-overlay p {
+  color: var(--gold);
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+}
+
+/* ─── 화면(Screen) 기본 ─── */
+.screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-dark);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  transition: opacity 0.25s ease;
+  z-index: 10;
+}
+
+/* 하단 탭바가 있을 때 스크롤 영역 확보 */
+.screen.has-nav {
+  padding-bottom: 72px;
+}
+
+/* ─── 공통 페이지 헤더 ─── */
+.page-header {
+  position: sticky;
+  top: 0;
+  background: var(--green-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.page-header__title {
+  color: var(--white);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.btn-back {
+  background: transparent;
+  color: var(--gold);
+  font-size: 1.4rem;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+}
+
+.btn-back:active { opacity: 0.7; }
+
+/* ─── 로그인 화면 ─── */
+#screen-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  background: linear-gradient(160deg, #0d2318 0%, #1a5c38 60%, #0d2318 100%);
+}
+
+.login-card {
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(212,175,55,0.3);
+  border-radius: 24px;
+  padding: 48px 32px;
+  text-align: center;
+  width: min(360px, 90vw);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+.login-icon {
+  font-size: 64px;
+  display: block;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 2px 8px rgba(212,175,55,0.4));
+}
+
+.login-title {
+  color: var(--white);
+  font-size: 1.7rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+  letter-spacing: -0.02em;
+}
+
+.login-sub {
+  color: var(--gold);
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 32px;
+  letter-spacing: 0.05em;
+}
+
+.login-desc {
+  color: rgba(255,255,255,0.7);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+
+.btn-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--white);
+  color: var(--text-dark);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 14px 24px;
+  border-radius: 12px;
+  width: 100%;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.btn-google:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+.google-icon {
+  width: 22px; height: 22px;
+}
+
+.login-hint {
+  color: rgba(255,255,255,0.5);
+  font-size: 0.8rem;
+  margin-top: 20px;
+  line-height: 1.5;
+}
+
+/* ─── 홈 화면 ─── */
+.home-header {
+  background: linear-gradient(135deg, var(--green-primary) 0%, var(--green-medium) 100%);
+  padding: 20px 16px 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.home-header::before {
+  content: '⛳';
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  font-size: 100px;
+  opacity: 0.07;
+  transform: rotate(-15deg);
+  pointer-events: none; /* 장식 요소가 버튼 클릭을 막지 않도록 */
+}
+
+.home-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.app-logo {
+  color: var(--gold);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  object-fit: cover;
+  display: none; /* JS로 표시 */
+}
+
+.user-name-small {
+  color: rgba(255,255,255,0.85);
+  font-size: 0.85rem;
+  font-weight: 500;
+  max-width: 90px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-logout {
+  background: transparent;
+  color: rgba(255,255,255,0.6);
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.home-greeting {
+  color: var(--white);
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.home-date {
+  color: rgba(255,255,255,0.7);
+  font-size: 0.9rem;
+}
+
+/* 시즌 요약 카드 */
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 16px;
+}
+
+.stat-card {
+  background: var(--card-bg);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.stat-card__label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.stat-card__value {
+  color: var(--green-primary);
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stat-card__unit {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+/* 최근 라운드 섹션 */
+.section-title {
+  color: var(--white);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 4px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.section-title::before {
+  content: '';
+  display: block;
+  width: 4px; height: 16px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+.rounds-list {
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.round-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  border-left: 4px solid var(--green-primary);
+  position: relative;
+  overflow: hidden;
+}
+
+.round-card:active { transform: scale(0.98); }
+
+.round-card__course {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.round-card__date {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-bottom: 12px;
+}
+
+.round-card__scores {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.round-card__total {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--green-primary);
+}
+
+.round-card__total span {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.round-card__par-diff {
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+
+.round-card__par-diff.over  { background: #ffebee; color: #c62828; }
+.round-card__par-diff.under { background: #e3f2fd; color: #1565c0; }
+.round-card__par-diff.even  { background: #e8f5e9; color: #2e7d32; }
+
+.round-card__badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.mini-badge {
+  font-size: 0.75rem;
+  padding: 2px 7px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.mini-badge.birdie { background: var(--birdie-bg); color: var(--birdie-color); }
+.mini-badge.par    { background: var(--par-bg);    color: var(--par-color);    }
+.mini-badge.bogey  { background: var(--bogey-bg);  color: var(--bogey-color);  }
+.mini-badge.double { background: var(--double-bg); color: var(--double-color); }
+.mini-badge.eagle  { background: var(--eagle-bg);  color: var(--eagle-color);  }
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: rgba(255,255,255,0.5);
+}
+
+.empty-state__icon { font-size: 48px; margin-bottom: 12px; display: block; }
+.empty-state p { font-size: 0.9rem; line-height: 1.6; }
+
+/* 새 라운드 시작 버튼 */
+.btn-new-round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px 16px 8px;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+  color: var(--green-primary);
+  font-size: 1.1rem;
+  font-weight: 800;
+  padding: 18px 24px;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(212,175,55,0.4);
+  transition: transform 0.15s, box-shadow 0.15s;
+  letter-spacing: -0.01em;
+  min-height: 60px;
+}
+
+.btn-new-round:active {
+  transform: scale(0.97);
+  box-shadow: 0 2px 8px rgba(212,175,55,0.3);
+}
+
+/* ─── 새 라운드 생성 화면 ─── */
+.form-page {
+  padding: 0 0 32px;
+}
+
+.form-section {
+  background: var(--card-bg);
+  margin: 12px 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.form-section__title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 14px 16px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.form-row {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-row:last-child { border-bottom: none; }
+
+.form-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-medium);
+}
+
+.form-input {
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 1rem;
+  color: var(--text-dark);
+  background: #fafafa;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+
+.form-input:focus {
+  border-color: var(--green-primary);
+  background: var(--white);
+}
+
+/* 코스 타입 버튼 그룹 */
+.btn-group-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-group-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-select {
+  padding: 12px 8px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: #f9f9f9;
+  color: var(--text-medium);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: all 0.15s;
+  min-height: 50px;
+  text-align: center;
+}
+
+.btn-select.active {
+  border-color: var(--green-primary);
+  background: var(--green-primary);
+  color: var(--white);
+}
+
+.btn-select:active { opacity: 0.85; transform: scale(0.97); }
+
+.btn-submit {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 20px 16px 0;
+  background: linear-gradient(135deg, var(--green-primary), var(--green-medium));
+  color: var(--white);
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding: 18px;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.15s, box-shadow 0.15s;
+  min-height: 58px;
+}
+
+.btn-submit:active {
+  transform: scale(0.97);
+  box-shadow: var(--shadow);
+}
+
+/* ─── 홀별 스코어 입력 화면 ─── */
+.score-header {
+  position: sticky;
+  top: 0;
+  background: var(--green-primary);
+  display: grid;
+  grid-template-columns: 48px 1fr 72px;
+  align-items: center;
+  padding: 10px 12px;
+  z-index: 100;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.score-header__cancel {
+  background: transparent;
+  color: rgba(255,255,255,0.7);
+  font-size: 1.4rem;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+}
+
+.score-header__cancel:active { opacity: 0.6; }
+
+.hole-title-block {
+  text-align: center;
+}
+
+.hole-title-block__num {
+  color: var(--gold);
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.hole-title-block__sub {
+  color: rgba(255,255,255,0.7);
+  font-size: 0.75rem;
+}
+
+.btn-end-round {
+  background: var(--gold);
+  color: var(--green-primary);
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 8px 12px;
+  border-radius: 10px;
+  justify-self: end;
+  min-height: 36px;
+}
+
+.btn-end-round:active { opacity: 0.85; }
+
+/* 홀 진행 도트 */
+.hole-dots {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  padding: 10px 16px;
+  flex-wrap: wrap;
+}
+
+.hole-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  transition: all 0.2s;
+  border: none;
+  cursor: pointer;
+}
+
+.hole-dot.scored { background: rgba(212,175,55,0.5); }
+.hole-dot.current { background: var(--gold); transform: scale(1.3); }
+
+/* 스코어 입력 콘텐츠 */
+.score-content {
+  padding: 8px 12px 160px; /* 하단 footer 높이만큼 패딩 */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 개별 입력 카드 */
+.input-card {
+  background: var(--card-bg);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+
+.input-card__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 10px;
+}
+
+/* 카운터 (스코어/퍼팅) */
+.counter-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.btn-counter {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  background: var(--green-primary);
+  color: var(--white);
+  font-size: 1.8rem;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow);
+  transition: transform 0.1s, box-shadow 0.1s;
+  line-height: 1;
+}
+
+.btn-counter:active {
+  transform: scale(0.92);
+  box-shadow: none;
+}
+
+.counter-center {
+  text-align: center;
+  min-width: 80px;
+}
+
+.counter-number {
+  display: block;
+  font-size: 2.4rem;
+  font-weight: 900;
+  color: var(--text-dark);
+  line-height: 1;
+}
+
+/* 스코어 뱃지 */
+.score-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+
+.score-badge.eagle  { background: var(--eagle-bg);  color: var(--eagle-color);  }
+.score-badge.birdie { background: var(--birdie-bg); color: var(--birdie-color); }
+.score-badge.par    { background: var(--par-bg);    color: var(--par-color);    }
+.score-badge.bogey  { background: var(--bogey-bg);  color: var(--bogey-color);  }
+.score-badge.double { background: var(--double-bg); color: var(--double-color); }
+.score-badge.triple { background: var(--triple-bg); color: var(--triple-color); }
+
+/* 드라이버 방향 버튼 */
+.driver-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-driver {
+  padding: 13px 6px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: #f9f9f9;
+  color: var(--text-medium);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.15s;
+  min-height: 50px;
+}
+
+.btn-driver.active.left   { border-color: #e65100; background: #fff3e0; color: #e65100; }
+.btn-driver.active.center { border-color: var(--green-primary); background: var(--green-primary); color: var(--white); }
+.btn-driver.active.right  { border-color: #e65100; background: #fff3e0; color: #e65100; }
+
+/* GIR 버튼 */
+.btn-gir {
+  padding: 14px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: #f9f9f9;
+  color: var(--text-medium);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: all 0.15s;
+  min-height: 50px;
+}
+
+.btn-gir.active[data-gir="true"]  { border-color: var(--green-primary); background: var(--green-primary); color: var(--white); }
+.btn-gir.active[data-gir="false"] { border-color: #9e9e9e; background: #eeeeee; color: #555; }
+
+/* 메모 입력 */
+.memo-input {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  background: #fafafa;
+  transition: border-color 0.15s;
+}
+
+.memo-input:focus {
+  border-color: var(--green-primary);
+  background: var(--white);
+}
+
+/* 스코어 입력 화면 하단 고정 푸터 */
+.score-footer {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  padding: 12px 16px 20px;
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.12);
+  z-index: 50;
+}
+
+.running-total-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.running-total-bar__label {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.running-total-bar__score {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--green-primary);
+}
+
+.running-total-bar__unit {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.running-total-bar__diff {
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.running-total-bar__diff.over  { background: #ffebee; color: #c62828; }
+.running-total-bar__diff.under { background: #e3f2fd; color: #1565c0; }
+.running-total-bar__diff.even  { background: #e8f5e9; color: #2e7d32; }
+
+.hole-nav-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-hole-nav {
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  min-height: 50px;
+  transition: transform 0.1s, opacity 0.1s;
+}
+
+.btn-hole-nav:active { transform: scale(0.96); opacity: 0.85; }
+
+.btn-hole-nav--prev {
+  background: #f0f4f0;
+  color: var(--green-primary);
+  border: 1.5px solid var(--green-primary);
+}
+
+.btn-hole-nav--next {
+  background: var(--green-primary);
+  color: var(--white);
+}
+
+.btn-hole-nav:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* ─── 요약 화면 ─── */
+.summary-hero {
+  background: linear-gradient(135deg, var(--green-primary) 0%, var(--green-medium) 100%);
+  padding: 32px 20px 36px;
+  text-align: center;
+}
+
+.summary-hero__complete {
+  color: var(--gold);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.summary-hero__course {
+  color: rgba(255,255,255,0.85);
+  font-size: 0.95rem;
+  margin-bottom: 16px;
+}
+
+.summary-hero__score {
+  color: var(--white);
+  font-size: 4rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.summary-hero__unit {
+  color: rgba(255,255,255,0.7);
+  font-size: 1rem;
+}
+
+.summary-hero__par-diff {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 1rem;
+  font-weight: 700;
+  background: rgba(255,255,255,0.2);
+  color: var(--white);
+}
+
+/* 통계 그리드 */
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  margin: 12px 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.summary-stat-item {
+  background: var(--white);
+  padding: 14px 8px;
+  text-align: center;
+}
+
+.summary-stat-item__value {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  line-height: 1;
+}
+
+.summary-stat-item__label {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  margin-top: 4px;
+}
+
+/* 스코어 분포 */
+.score-dist {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.score-dist-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  min-width: 60px;
+}
+
+.score-dist-item__count {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.score-dist-item__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* 스코어카드 표 */
+.scorecard-wrap {
+  margin: 8px 16px;
+  background: var(--white);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.scorecard-title {
+  background: var(--green-primary);
+  color: var(--white);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 10px 14px;
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+.scorecard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+
+.scorecard-table th {
+  background: #f5f5f5;
+  color: var(--text-muted);
+  font-weight: 700;
+  padding: 8px 4px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+}
+
+.scorecard-table td {
+  padding: 8px 4px;
+  text-align: center;
+  border-bottom: 1px solid #f5f5f5;
+  color: var(--text-dark);
+  font-weight: 500;
+}
+
+.scorecard-table tr:last-child td { border-bottom: none; }
+
+/* 셀 스코어 결과 색 */
+.cell-eagle  { color: var(--eagle-color);  font-weight: 800; }
+.cell-birdie { color: var(--birdie-color); font-weight: 800; }
+.cell-par    { color: var(--par-color);    }
+.cell-bogey  { color: var(--bogey-color);  }
+.cell-double { color: var(--double-color); font-weight: 700; }
+.cell-triple { color: var(--triple-color); font-weight: 700; }
+
+/* 요약 화면 하단 버튼 */
+.summary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 16px 24px;
+}
+
+.btn-save-round {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--green-primary);
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 16px;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(212,175,55,0.35);
+  min-height: 56px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.btn-save-round:active { transform: scale(0.97); }
+
+.btn-home {
+  background: var(--white);
+  color: var(--green-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 16px;
+  border-radius: 14px;
+  border: 2px solid var(--green-primary);
+  min-height: 56px;
+  transition: transform 0.15s;
+}
+
+.btn-home:active { transform: scale(0.97); }
+
+/* ─── 히스토리 화면 ─── */
+.history-content {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.history-filter {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.filter-btn {
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(255,255,255,0.3);
+  background: transparent;
+  color: rgba(255,255,255,0.7);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.filter-btn.active {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--green-primary);
+}
+
+/* ─── 상세보기 화면 ─── */
+.detail-hero {
+  background: linear-gradient(135deg, var(--green-primary) 0%, var(--green-medium) 100%);
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.detail-hero__course {
+  color: var(--white);
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.detail-hero__date {
+  color: rgba(255,255,255,0.7);
+  font-size: 0.9rem;
+}
+
+.detail-hero__score {
+  color: var(--gold);
+  font-size: 3rem;
+  font-weight: 900;
+  margin-top: 12px;
+  line-height: 1;
+}
+
+.detail-actions {
+  padding: 16px;
+  display: flex;
+  gap: 10px;
+}
+
+.btn-delete-round {
+  flex: 1;
+  background: #ffebee;
+  color: #c62828;
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1.5px solid #ffcdd2;
+  min-height: 50px;
+}
+
+.btn-delete-round:active { opacity: 0.8; }
+
+.btn-back-history {
+  flex: 1;
+  background: var(--white);
+  color: var(--green-primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--green-primary);
+  min-height: 50px;
+}
+
+/* ─── 하단 탭바 ─── */
+#bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr; /* Phase 2: 4탭으로 확장 */
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.1);
+  z-index: 200;
+  padding-bottom: env(safe-area-inset-bottom, 0); /* iOS 홈바 대응 */
+}
+
+.nav-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px;
+  gap: 3px;
+  background: transparent;
+  color: var(--text-muted);
+  transition: color 0.15s;
+  min-height: 56px;
+}
+
+.nav-tab__icon { font-size: 1.3rem; line-height: 1; }
+
+.nav-tab__label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.nav-tab.active {
+  color: var(--green-primary);
+}
+
+.nav-tab.active .nav-tab__icon {
+  transform: scale(1.1);
+}
+
+/* ─── 토스트 알림 ─── */
+#toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(26, 92, 56, 0.95);
+  color: var(--white);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 12px 20px;
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg);
+  z-index: 1000;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ─── 데스크탑 대응 (최대 480px 컨테이너) ─── */
+@media (min-width: 480px) {
+  .screen,
+  #bottom-nav {
+    max-width: 480px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+
+  /* 로딩 오버레이는 전체 덮음 */
+  #loading-overlay { max-width: none; left: 0; transform: none; }
+
+  body {
+    background: #1a1a2e;
+  }
+
+  #toast { bottom: 90px; }
+}
+
+/* ============================================================
+   Phase 2 스타일 - 홈 화면 개선
+   ============================================================ */
+
+/* 핸디캡 / 베스트 / 최근 스코어 요약 바 */
+.home-score-bar {
+  display: flex;
+  background: rgba(255,255,255,0.08);
+  margin: 0 16px 4px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.home-score-bar__item {
+  flex: 1;
+  text-align: center;
+  padding: 12px 6px;
+}
+
+.home-score-bar__divider {
+  width: 1px;
+  background: rgba(255,255,255,0.12);
+  margin: 8px 0;
+}
+
+.home-score-bar__label {
+  color: rgba(255,255,255,0.55);
+  font-size: 0.7rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  letter-spacing: 0.03em;
+}
+
+.home-score-bar__value {
+  color: var(--gold);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* 미니 차트 카드 (홈 화면) */
+.mini-chart-card {
+  margin: 4px 16px 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.mini-chart-card__title {
+  color: rgba(255,255,255,0.75);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+#chart-home-mini {
+  height: 80px !important;
+}
+
+/* ============================================================
+   Phase 2 스타일 - 통계 화면
+   ============================================================ */
+
+/* 기간 선택 버튼 그룹 */
+.stats-period-filter {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px 4px;
+}
+
+.period-btn {
+  flex: 1;
+  padding: 9px 8px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(255,255,255,0.25);
+  background: transparent;
+  color: rgba(255,255,255,0.7);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  transition: all 0.15s;
+}
+
+.period-btn.active {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--green-primary);
+}
+
+.period-btn:active { opacity: 0.8; }
+
+/* 로딩 상태 */
+.stats-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 16px;
+}
+
+.stats-loading p {
+  color: rgba(255,255,255,0.6);
+  font-size: 0.9rem;
+}
+
+/* KPI 카드 2×2 그리드 */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 16px 0;
+}
+
+.kpi-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 16px 12px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.kpi-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.kpi-value {
+  color: var(--green-primary);
+  font-size: 1.8rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.kpi-label {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* 핸디캡 카드 */
+.handicap-card {
+  margin: 12px 16px 0;
+  background: linear-gradient(135deg, var(--green-primary), var(--green-medium));
+  border-radius: 16px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-lg);
+}
+
+.handicap-card__label {
+  color: rgba(255,255,255,0.85);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.handicap-card__value {
+  color: var(--gold);
+  font-size: 2.4rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.handicap-card__note {
+  color: rgba(255,255,255,0.5);
+  font-size: 0.72rem;
+  margin-top: 2px;
+}
+
+/* 차트 카드 */
+.chart-card {
+  margin: 12px 16px 0;
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.chart-card:last-child { margin-bottom: 16px; }
+
+.chart-card__title {
+  color: var(--text-dark);
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.chart-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.chart-card__meta > span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.chart-card__meta strong { color: var(--text-dark); }
+
+/* 추세선 범례 뱃지 */
+.trend-badge {
+  color: var(--gold-dark) !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.03em;
+}
+
+/* 차트 컨테이너 */
+.chart-wrap {
+  position: relative;
+  height: 200px;
+}
+
+.chart-wrap--donut {
+  width: 130px;
+  height: 130px;
+  flex-shrink: 0;
+}
+
+/* 가로 스크롤 차트 (홀별 바 차트) */
+.chart-wrap--bar-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chart-wrap--bar-scroll canvas {
+  min-width: 360px;
+}
+
+/* 차트 행 레이아웃 */
+.chart-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* 범례 */
+.dist-legend {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-label {
+  flex: 1;
+  color: var(--text-dark);
+  font-weight: 500;
+}
+
+.legend-value {
+  color: var(--text-medium);
+  font-weight: 700;
+  min-width: 28px;
+  text-align: right;
+}
+
+.legend-pct {
+  color: var(--text-muted);
+  min-width: 32px;
+  text-align: right;
+}
+
+/* 약점/강점 홀 표시 뱃지 */
+.badge-weak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ffebee;
+  color: #c62828;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 12px;
+}
+
+.badge-strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #e3f2fd;
+  color: #1565c0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 12px;
+}
+
+/* 골프장별 비교 목록 */
+.course-stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.course-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #f9f9f9;
+  border-radius: 10px;
+}
+
+.course-stat-rank {
+  width: 20px;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.course-stat-item__name {
+  flex: 1;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.course-stat-item__rounds {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.course-stat-item__score {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--green-primary);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Phase 2 스타일 - 즐겨찾기 골프장 빠른 선택
+   ============================================================ */
+
+.course-quick-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px 14px;
+}
+
+.course-quick-btn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--green-primary);
+  background: transparent;
+  color: var(--green-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+
+.course-quick-btn:active {
+  background: var(--green-primary);
+  color: var(--white);
+  transform: scale(0.96);
+}
+
+/* ============================================================
+   Phase 2 스타일 - 개선된 스코어카드 (상세보기)
+   ============================================================ */
+
+/* 아웃/인 소계 행 */
+.scorecard-subtotal td {
+  background: #f0f7f0;
+  font-weight: 700;
+  color: var(--green-primary);
+  border-top: 2px solid var(--border);
+  border-bottom: 2px solid var(--border);
+}
+
+/* 합계 행 */
+.scorecard-total td {
+  background: var(--green-primary);
+  color: var(--white);
+  font-weight: 800;
+  border-top: none;
+}
+
+/* ============================================================
+   Phase 3 스타일 - AI 기능 공통
+   ============================================================ */
+
+/* 5탭 하단 탭바 */
+#bottom-nav {
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+}
+
+/* 탭 아이콘/라벨 크기 줄임 (5탭에서 공간 부족 방지) */
+.nav-tab__icon { font-size: 1.15rem; }
+.nav-tab__label { font-size: 0.62rem; }
+
+/* AI 섹션 공통 래퍼 */
+.ai-section {
+  padding: 8px 16px 12px;
+}
+
+/* AI 분석 메인 버튼 */
+.btn-ai-analyze {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  color: var(--gold);
+  font-size: 1rem;
+  font-weight: 700;
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 0 16px rgba(212,175,55,0.2);
+  transition: all 0.2s;
+  letter-spacing: 0.02em;
+}
+
+.btn-ai-analyze:active {
+  opacity: 0.8;
+  transform: scale(0.97);
+}
+
+/* 통계 화면 AI 기능 버튼 */
+.btn-ai-feature {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  color: var(--gold);
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: 1.5px solid rgba(212,175,55,0.5);
+  transition: all 0.2s;
+}
+
+.btn-ai-feature:active { opacity: 0.8; transform: scale(0.97); }
+
+/* AI 기능 설명 텍스트 */
+.ai-feature-desc {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+/* AI 작은 버튼 (홈 화면 목표 카드용) */
+.btn-ai-small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(26,26,46,0.08);
+  color: #1a1a2e;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 1.5px solid rgba(26,26,46,0.2);
+  transition: all 0.15s;
+}
+
+.btn-ai-small:active { opacity: 0.8; }
+
+/* AI 로딩 상태 */
+.ai-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+/* AI 결과 카드 */
+.ai-result-card {
+  margin-top: 10px;
+  background: linear-gradient(135deg, #0d1117, #1a1a2e);
+  border: 1px solid rgba(212,175,55,0.3);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+.ai-result-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(212,175,55,0.15);
+}
+
+.ai-badge {
+  color: var(--gold);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.btn-copy-ai {
+  background: transparent;
+  color: rgba(255,255,255,0.5);
+  font-size: 1rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.btn-copy-ai:active { opacity: 0.6; }
+
+.ai-result-card__body {
+  padding: 14px;
+  color: rgba(255,255,255,0.9);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+/* AI 결과 내 구성 요소 */
+.ai-summary {
+  color: rgba(255,255,255,0.9);
+  margin-bottom: 12px;
+  line-height: 1.7;
+}
+
+.ai-section-label {
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin: 12px 0 6px;
+  text-transform: uppercase;
+}
+
+.ai-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0;
+  margin: 0;
+}
+
+.ai-list li {
+  padding-left: 16px;
+  position: relative;
+  color: rgba(255,255,255,0.82);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.ai-list li::before {
+  content: '•';
+  position: absolute;
+  left: 4px;
+  color: var(--gold);
+}
+
+.ai-advice {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: rgba(212,175,55,0.1);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  color: rgba(255,255,255,0.9);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.ai-one-liner {
+  margin-top: 12px;
+  text-align: center;
+  color: var(--gold);
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 8px;
+  background: rgba(212,175,55,0.08);
+  border-radius: 10px;
+}
+
+/* 타이핑 애니메이션 커서 */
+.typing-cursor::after {
+  content: '|';
+  animation: blink 0.7s infinite;
+  color: var(--gold);
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ============================================================
+   Phase 3 스타일 - AI 코치 채팅 화면
+   ============================================================ */
+
+/* 채팅 화면 has-nav 패딩 (입력바 높이 추가 확보) */
+#screen-ai-coach.has-nav {
+  padding-bottom: 132px; /* 탭바(72) + 입력바(60) */
+}
+
+/* 일일 제한 표시 바 */
+.chat-limit-bar {
+  background: rgba(212,175,55,0.08);
+  border-bottom: 1px solid rgba(212,175,55,0.12);
+  padding: 6px 16px;
+  text-align: center;
+}
+
+#chat-limit-text {
+  color: rgba(255,255,255,0.5);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* 채팅 메시지 스크롤 영역 */
+.chat-messages {
+  padding: 12px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+/* 채팅 버블 공통 */
+.chat-bubble {
+  display: flex;
+  gap: 8px;
+  max-width: 88%;
+}
+
+/* AI 버블 (왼쪽) */
+.chat-bubble--ai {
+  align-self: flex-start;
+}
+
+.chat-bubble__avatar {
+  font-size: 1.4rem;
+  line-height: 1;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(212,175,55,0.12);
+  border-radius: 50%;
+  border: 1px solid rgba(212,175,55,0.3);
+}
+
+.chat-bubble__content {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 0 14px 14px 14px;
+  padding: 10px 14px;
+  color: rgba(255,255,255,0.9);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.chat-bubble__content p { margin: 0 0 4px; }
+.chat-bubble__content p:last-child { margin: 0; }
+
+.chat-bubble__examples {
+  color: rgba(255,255,255,0.45) !important;
+  font-size: 0.78rem !important;
+  margin-top: 8px !important;
+  line-height: 1.5 !important;
+}
+
+/* 사용자 버블 (오른쪽) */
+.chat-bubble--user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.chat-bubble--user .chat-bubble__content {
+  background: var(--green-primary);
+  border-color: var(--green-medium);
+  border-radius: 14px 0 14px 14px;
+  color: var(--white);
+}
+
+/* AI 타이핑 로딩 버블 */
+.chat-bubble--loading .chat-bubble__content {
+  padding: 12px 16px;
+}
+
+.typing-dots {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.typing-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: typing 1.2s infinite;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-4px); }
+}
+
+/* 채팅 입력 바 (화면 하단 고정) */
+.chat-input-bar {
+  position: fixed;
+  bottom: 72px; /* 탭바 위 */
+  left: 0; right: 0;
+  background: rgba(13,35,24,0.95);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding: 10px 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 100;
+}
+
+.chat-input {
+  flex: 1;
+  background: rgba(255,255,255,0.1);
+  border: 1.5px solid rgba(255,255,255,0.15);
+  border-radius: 24px;
+  padding: 10px 16px;
+  color: var(--white);
+  font-size: 0.92rem;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s;
+}
+
+.chat-input::placeholder { color: rgba(255,255,255,0.4); }
+.chat-input:focus { border-color: var(--gold); }
+
+.btn-chat-send {
+  background: var(--gold);
+  color: var(--green-primary);
+  font-size: 0.88rem;
+  font-weight: 800;
+  padding: 10px 18px;
+  border-radius: 24px;
+  min-width: 56px;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-chat-send:active { opacity: 0.85; transform: scale(0.96); }
+.btn-chat-send:disabled { opacity: 0.4; pointer-events: none; }
+
+/* 새 대화 버튼 */
+.btn-new-chat {
+  background: transparent;
+  color: rgba(255,255,255,0.6);
+  font-size: 1.1rem;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+}
+
+/* 채팅 화면 데스크탑 대응 */
+@media (min-width: 480px) {
+  .chat-input-bar {
+    max-width: 480px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+}
+
+/* ============================================================
+   Phase 3 스타일 - 목표 설정 카드 (홈 화면)
+   ============================================================ */
+
+.goal-card {
+  margin: 4px 16px 8px;
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--gold);
+}
+
+.goal-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.goal-card__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.goal-card__edit {
+  background: transparent;
+  color: var(--green-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border: 1px solid var(--green-primary);
+  border-radius: 12px;
+}
+
+.goal-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.goal-progress-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.goal-progress-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  min-width: 80px;
+}
+
+.goal-progress-bar {
+  flex: 1;
+  height: 8px;
+  background: #e8e8e8;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.goal-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.goal-progress-fill.good    { background: var(--green-primary); }
+.goal-progress-fill.warning { background: var(--gold); }
+.goal-progress-fill.danger  { background: #c62828; }
+
+.goal-progress-text {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  min-width: 48px;
+  text-align: right;
+}
+
+/* 모달 오버레이 */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 500;
+  backdrop-filter: blur(4px);
+}
+
+.modal-box {
+  background: var(--white);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 20px 32px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.modal-close {
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+}
+
+.modal-field {
+  margin-bottom: 14px;
+}
+
+.modal-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-medium);
+  margin-bottom: 6px;
+}

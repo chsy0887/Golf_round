@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a5c38" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="골프 스코어" />
+  <title>골프 스코어 ⛳</title>
+
+  <!-- PWA 매니페스트 (홈 화면 추가 시 앱 이름·아이콘·전체화면 설정) -->
+  <link rel="manifest" href="/manifest.json" />
+
+  <!-- iOS 홈 화면 아이콘 -->
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg" />
+
+  <!-- Pretendard 폰트 (한국어 최적화) -->
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <!-- Firebase SDK (호환 버전 - CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <!-- Chart.js (Phase 2 - 통계 차트 라이브러리) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+
+  <!-- Firebase Functions SDK (Phase 3 - Cloud Functions 호출) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===== 로딩 오버레이 ===== -->
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <p>로딩 중...</p>
+</div>
+
+<!-- ===========================
+     화면 1: 로그인
+     ========================= -->
+<div id="screen-login" class="screen hidden">
+  <div class="login-card">
+    <span class="login-icon">⛳</span>
+    <h1 class="login-title">골프 라운드 기록</h1>
+    <p class="login-sub">GOLF ROUND TRACKER</p>
+    <p class="login-desc">
+      홀별 스코어를 손쉽게 기록하고<br>
+      나의 골프 실력을 분석해보세요
+    </p>
+    <button id="btn-google-login" class="btn-google">
+      <!-- Google 로고 SVG -->
+      <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Google로 시작하기
+    </button>
+    <p class="login-hint">로그인하면 모든 기기에서 동기화됩니다 ☁️</p>
+  </div>
+</div>
+
+<!-- ===========================
+     화면 2: 홈
+     ========================= -->
+<div id="screen-home" class="screen hidden has-nav">
+
+  <!-- 홈 헤더: 인사말 + 날짜 -->
+  <div class="home-header">
+    <div class="home-header-top">
+      <div class="app-logo">⛳ GolfRound</div>
+      <div class="home-user-info">
+        <img id="user-avatar" class="user-avatar" src="" alt="프로필" />
+        <span id="user-name-small" class="user-name-small"></span>
+        <button id="btn-logout" class="btn-logout">로그아웃</button>
+      </div>
+    </div>
+    <div id="home-greeting" class="home-greeting"></div>
+    <div id="home-date" class="home-date"></div>
+  </div>
+
+  <!-- Phase 2 개선: 핸디캡 / 베스트 / 최근 스코어 한눈에 보기 -->
+  <div class="home-score-bar">
+    <div class="home-score-bar__item">
+      <div class="home-score-bar__label">핸디캡</div>
+      <div class="home-score-bar__value" id="home-handicap">-</div>
+    </div>
+    <div class="home-score-bar__divider"></div>
+    <div class="home-score-bar__item">
+      <div class="home-score-bar__label">베스트</div>
+      <div class="home-score-bar__value" id="home-best">-</div>
+    </div>
+    <div class="home-score-bar__divider"></div>
+    <div class="home-score-bar__item">
+      <div class="home-score-bar__label">최근 라운드</div>
+      <div class="home-score-bar__value" id="home-recent-score">-</div>
+    </div>
+  </div>
+
+  <!-- Phase 2 개선: 4개 시즌 통계 카드 (2x2 그리드) -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-card__label">시즌 라운드</div>
+      <div class="stat-card__value" id="stat-rounds">0</div>
+      <div class="stat-card__unit">회</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__label">평균 스코어</div>
+      <div class="stat-card__value" id="stat-avg">-</div>
+      <div class="stat-card__unit">타</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__label">이번달</div>
+      <div class="stat-card__value" id="stat-month-rounds">0</div>
+      <div class="stat-card__unit">라운드</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__label">이번주</div>
+      <div class="stat-card__value" id="stat-week-rounds">0</div>
+      <div class="stat-card__unit">회</div>
+    </div>
+  </div>
+
+  <!-- Phase 2 개선: 최근 5라운드 미니 스파크라인 그래프 -->
+  <div class="mini-chart-card hidden" id="home-mini-chart-wrap">
+    <div class="mini-chart-card__title">최근 5라운드 스코어 📈</div>
+    <canvas id="chart-home-mini"></canvas>
+  </div>
+
+  <!-- Phase 3: 목표 설정 카드 -->
+  <div class="goal-card hidden" id="goal-card">
+    <div class="goal-card__header">
+      <span class="goal-card__title">🎯 시즌 목표</span>
+      <button class="goal-card__edit" id="btn-edit-goal">수정</button>
+    </div>
+    <div class="goal-card__body" id="goal-card-body">
+      <!-- JS로 렌더링 -->
+    </div>
+    <button class="btn-ai-small" id="btn-analyze-goals">🤖 목표 달성 분석</button>
+  </div>
+
+  <!-- 목표 설정 모달 -->
+  <div class="modal-overlay hidden" id="goal-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>🎯 목표 설정</span>
+        <button class="modal-close" id="btn-close-goal-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-field">
+          <label class="modal-label">시즌 목표 스코어 (타)</label>
+          <input type="number" id="input-target-score" class="form-input" placeholder="예: 90" min="60" max="150" />
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">월별 라운드 목표 (회)</label>
+          <input type="number" id="input-monthly-rounds" class="form-input" placeholder="예: 4" min="1" max="20" />
+        </div>
+      </div>
+      <button class="btn-submit" id="btn-save-goal" style="margin:0 0 4px">저장하기</button>
+    </div>
+  </div>
+
+  <!-- 최근 라운드 카드 목록 -->
+  <div class="section-title">최근 라운드</div>
+  <div class="rounds-list" id="recent-rounds-list">
+    <!-- JS로 렌더링 -->
+  </div>
+
+  <!-- 새 라운드 시작 버튼 -->
+  <button id="btn-new-round" class="btn-new-round">
+    ＋ 새 라운드 시작하기
+  </button>
+
+</div>
+
+<!-- ===========================
+     화면 3: 새 라운드 생성
+     ========================= -->
+<div id="screen-new-round" class="screen hidden">
+
+  <!-- 상단 헤더 -->
+  <div class="page-header">
+    <button class="btn-back" id="btn-back-from-new">←</button>
+    <span class="page-header__title">새 라운드</span>
+    <div style="width:40px"></div>
+  </div>
+
+  <div class="form-page">
+
+    <!-- Phase 2: 자주 방문한 골프장 빠른 선택 (라운드 기록에서 자동 추출) -->
+    <div class="form-section hidden" id="favorites-section">
+      <div class="form-section__title">⭐ 자주 방문한 골프장</div>
+      <div class="course-quick-list" id="course-quick-list"></div>
+    </div>
+
+    <!-- 골프장 정보 섹션 -->
+    <div class="form-section">
+      <div class="form-section__title">골프장 정보</div>
+
+      <div class="form-row">
+        <label class="form-label">골프장 이름 *</label>
+        <input type="text" id="input-course-name" class="form-input"
+          placeholder="예) 레이크힐스 제주 CC" maxlength="50" />
+      </div>
+
+      <div class="form-row">
+        <label class="form-label">날짜 *</label>
+        <input type="date" id="input-date" class="form-input" />
+      </div>
+    </div>
+
+    <!-- 코스 설정 섹션 -->
+    <div class="form-section">
+      <div class="form-section__title">코스 설정</div>
+
+      <div class="form-row">
+        <label class="form-label">코스 선택</label>
+        <div class="btn-group-3" id="course-type-btns">
+          <button class="btn-select active" data-type="out">아웃 (9홀)</button>
+          <button class="btn-select" data-type="in">인 (9홀)</button>
+          <button class="btn-select" data-type="full">전체 (18홀)</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label class="form-label">기본 파(Par) 설정</label>
+        <div class="btn-group-3" id="default-par-btns">
+          <button class="btn-select" data-par="36">36 (9홀)</button>
+          <button class="btn-select active" data-par="72">72 (18홀)</button>
+          <button class="btn-select" data-par="0">직접 입력</button>
+        </div>
+        <input type="number" id="input-custom-par" class="form-input hidden"
+          placeholder="총 파를 입력하세요" min="27" max="90" />
+        <p style="color:#888;font-size:0.8rem;margin-top:4px">
+          ※ 각 홀에서 개별로 조정 가능합니다
+        </p>
+      </div>
+    </div>
+
+    <!-- 라운드 시작 버튼 -->
+    <button id="btn-start-round" class="btn-submit">⛳ 라운드 시작하기</button>
+
+  </div>
+</div>
+
+<!-- ===========================
+     화면 4: 홀별 스코어 입력
+     ========================= -->
+<div id="screen-score-input" class="screen hidden">
+
+  <!-- 상단 헤더: 취소 / 현재홀 / 종료 -->
+  <div class="score-header">
+    <button class="score-header__cancel" id="btn-cancel-round" title="라운드 취소">✕</button>
+    <div class="hole-title-block">
+      <div class="hole-title-block__num">
+        홀 <span id="hole-current-num">1</span>
+      </div>
+      <div class="hole-title-block__sub">
+        <span id="hole-total-num">18</span>홀 중
+        · <span id="score-input-course-name"></span>
+      </div>
+    </div>
+    <button class="btn-end-round" id="btn-end-round">종료</button>
+  </div>
+
+  <!-- 홀 진행 도트 (JS로 렌더링) -->
+  <div class="hole-dots" id="hole-dots"></div>
+
+  <!-- 입력 카드들 -->
+  <div class="score-content">
+
+    <!-- 파 선택 카드 -->
+    <div class="input-card">
+      <div class="input-card__label">파 (Par)</div>
+      <div class="btn-group-3" id="par-btns">
+        <button class="btn-select" data-par="3">3</button>
+        <button class="btn-select active" data-par="4">4</button>
+        <button class="btn-select" data-par="5">5</button>
+      </div>
+    </div>
+
+    <!-- 스코어 카운터 카드 -->
+    <div class="input-card">
+      <div class="input-card__label">스코어</div>
+      <div class="counter-row">
+        <button class="btn-counter" id="btn-score-minus">−</button>
+        <div class="counter-center">
+          <span class="counter-number" id="score-value">4</span>
+          <span class="score-badge par" id="score-badge">파⛳</span>
+        </div>
+        <button class="btn-counter" id="btn-score-plus">＋</button>
+      </div>
+    </div>
+
+    <!-- 퍼팅 수 카운터 카드 -->
+    <div class="input-card">
+      <div class="input-card__label">퍼팅 수</div>
+      <div class="counter-row">
+        <button class="btn-counter" id="btn-putts-minus">−</button>
+        <div class="counter-center">
+          <span class="counter-number" id="putts-value">2</span>
+          <span style="color:#888;font-size:0.8rem;display:block;margin-top:4px">퍼팅</span>
+        </div>
+        <button class="btn-counter" id="btn-putts-plus">＋</button>
+      </div>
+    </div>
+
+    <!-- 드라이버 방향 카드 (파3 홀에서 자동 숨김) -->
+    <div class="input-card" id="driver-card">
+      <div class="input-card__label">드라이버 방향</div>
+      <div class="driver-btns" id="driver-btns">
+        <button class="btn-driver left" data-dir="left">◀ 좌측</button>
+        <button class="btn-driver center active" data-dir="center">● 중앙</button>
+        <button class="btn-driver right" data-dir="right">우측 ▶</button>
+      </div>
+    </div>
+
+    <!-- 그린 적중(GIR) 카드 -->
+    <div class="input-card">
+      <div class="input-card__label">그린 적중 (GIR)</div>
+      <div class="btn-group-2" id="gir-btns">
+        <button class="btn-gir" data-gir="true">✓ 예</button>
+        <button class="btn-gir active" data-gir="false">✕ 아니오</button>
+      </div>
+    </div>
+
+    <!-- 홀 메모 카드 -->
+    <div class="input-card">
+      <div class="input-card__label">홀 메모 (선택)</div>
+      <input type="text" id="hole-memo" class="memo-input"
+        placeholder="이 홀의 메모를 남겨보세요..." maxlength="100" />
+    </div>
+
+  </div>
+
+  <!-- 하단 고정: 현재 합계 + 이전/다음 버튼 -->
+  <div class="score-footer">
+    <div class="running-total-bar">
+      <span class="running-total-bar__label">현재 합계</span>
+      <span class="running-total-bar__score" id="running-score">0</span>
+      <span class="running-total-bar__unit">타</span>
+      <span class="running-total-bar__diff" id="running-diff"></span>
+    </div>
+    <div class="hole-nav-footer">
+      <button class="btn-hole-nav btn-hole-nav--prev" id="btn-prev-hole">◀ 이전 홀</button>
+      <button class="btn-hole-nav btn-hole-nav--next" id="btn-next-hole">다음 홀 ▶</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===========================
+     화면 5: 라운드 요약
+     ========================= -->
+<div id="screen-summary" class="screen hidden">
+
+  <!-- 히어로 섹션 -->
+  <div class="summary-hero">
+    <div class="summary-hero__complete">🏌️ 라운드 완료!</div>
+    <div class="summary-hero__course" id="summary-course-info"></div>
+    <div class="summary-hero__score" id="summary-total-score">0</div>
+    <div class="summary-hero__unit">타</div>
+    <div class="summary-hero__par-diff" id="summary-par-diff"></div>
+  </div>
+
+  <!-- 스코어 분포 (이글/버디/파/보기/더블/트리플) -->
+  <div class="score-dist" id="score-dist">
+    <!-- JS로 렌더링 -->
+  </div>
+
+  <!-- 상세 통계 그리드 -->
+  <div class="summary-stats" id="summary-stats-grid">
+    <!-- JS로 렌더링 -->
+  </div>
+
+  <!-- 스코어카드 표 -->
+  <div class="scorecard-wrap">
+    <div class="scorecard-title">📋 홀별 스코어카드</div>
+    <div style="overflow-x:auto">
+      <table class="scorecard-table" id="scorecard-table">
+        <!-- JS로 렌더링 -->
+      </table>
+    </div>
+  </div>
+
+  <!-- Phase 3: AI 라운드 분석 버튼 + 결과 카드 -->
+  <div class="ai-section" id="ai-round-section">
+    <!-- 분석 전: 버튼 표시 -->
+    <button class="btn-ai-analyze" id="btn-ai-analyze">
+      🤖 AI 라운드 분석
+    </button>
+
+    <!-- 로딩 중 -->
+    <div class="ai-loading hidden" id="ai-round-loading">
+      <div class="spinner" style="width:32px;height:32px;border-width:3px"></div>
+      <span>AI가 라운드를 분석중이에요...</span>
+    </div>
+
+    <!-- 분석 결과 카드 -->
+    <div class="ai-result-card hidden" id="ai-round-result">
+      <div class="ai-result-card__header">
+        <span class="ai-badge">🤖 AI 분석</span>
+        <button class="btn-copy-ai" id="btn-copy-analysis" title="결과 복사">📋</button>
+      </div>
+      <div class="ai-result-card__body" id="ai-round-body">
+        <!-- JS로 렌더링 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 버튼 -->
+  <div class="summary-actions">
+    <button class="btn-save-round" id="btn-save-round">💾 저장하기</button>
+    <button class="btn-home" id="btn-summary-home">🏠 홈으로</button>
+  </div>
+
+</div>
+
+<!-- ===========================
+     화면 6: 라운드 히스토리
+     ========================= -->
+<div id="screen-history" class="screen hidden has-nav">
+
+  <!-- 상단 헤더 -->
+  <div class="page-header">
+    <div style="width:40px"></div>
+    <span class="page-header__title">📋 히스토리</span>
+    <div style="width:40px"></div>
+  </div>
+
+  <!-- 간단 필터 -->
+  <div class="history-filter">
+    <button class="filter-btn active" data-filter="all">전체</button>
+    <button class="filter-btn" data-filter="year">올해</button>
+    <button class="filter-btn" data-filter="month">이번달</button>
+  </div>
+
+  <!-- 라운드 목록 (JS로 렌더링) -->
+  <div class="history-content" id="history-list">
+    <!-- JS로 렌더링 -->
+  </div>
+
+</div>
+
+<!-- ===========================
+     화면 7: 라운드 상세
+     ========================= -->
+<div id="screen-detail" class="screen hidden has-nav">
+
+  <!-- 상단 헤더 -->
+  <div class="page-header">
+    <button class="btn-back" id="btn-back-from-detail">←</button>
+    <span class="page-header__title">라운드 상세</span>
+    <div style="width:40px"></div>
+  </div>
+
+  <!-- 히어로 -->
+  <div class="detail-hero">
+    <div class="detail-hero__course" id="detail-course"></div>
+    <div class="detail-hero__date" id="detail-date"></div>
+    <div class="detail-hero__score" id="detail-score"></div>
+    <div class="summary-hero__par-diff" id="detail-par-diff"></div>
+  </div>
+
+  <!-- 스코어 분포 -->
+  <div class="score-dist" id="detail-score-dist"></div>
+
+  <!-- 통계 그리드 -->
+  <div class="summary-stats" id="detail-stats-grid"></div>
+
+  <!-- 스코어카드 -->
+  <div class="scorecard-wrap">
+    <div class="scorecard-title">📋 홀별 스코어카드</div>
+    <div style="overflow-x:auto">
+      <table class="scorecard-table" id="detail-scorecard-table"></table>
+    </div>
+  </div>
+
+  <!-- Phase 3: 상세보기 AI 분석 (저장된 분석 표시 또는 새로 분석) -->
+  <div class="ai-section" style="padding:0 16px">
+    <div class="ai-result-card hidden" id="detail-ai-result">
+      <div class="ai-result-card__header">
+        <span class="ai-badge">🤖 AI 분석</span>
+      </div>
+      <div class="ai-result-card__body" id="detail-ai-body"></div>
+    </div>
+    <button class="btn-ai-analyze" id="btn-detail-ai-analyze" style="margin-top:8px">
+      🤖 AI 라운드 분석
+    </button>
+    <div class="ai-loading hidden" id="detail-ai-loading">
+      <div class="spinner" style="width:32px;height:32px;border-width:3px"></div>
+      <span>AI가 분석중이에요...</span>
+    </div>
+  </div>
+
+  <!-- 삭제 / 뒤로가기 버튼 -->
+  <div class="detail-actions">
+    <button class="btn-back-history" id="btn-back-to-history">← 목록으로</button>
+    <button class="btn-delete-round" id="btn-delete-round">🗑 삭제</button>
+  </div>
+
+</div>
+
+<!-- ===========================
+     화면 8: 통계 분석 (Phase 2)
+     ========================= -->
+<div id="screen-stats" class="screen hidden has-nav">
+
+  <!-- 헤더 -->
+  <div class="page-header">
+    <div style="width:40px"></div>
+    <span class="page-header__title">📊 통계 분석</span>
+    <div style="width:40px"></div>
+  </div>
+
+  <!-- 기간 선택 버튼: 이번달 / 3개월 / 올시즌 -->
+  <div class="stats-period-filter">
+    <button class="period-btn active" data-period="month">이번달</button>
+    <button class="period-btn" data-period="3months">3개월</button>
+    <button class="period-btn" data-period="season">올시즌</button>
+  </div>
+
+  <!-- 로딩 상태 -->
+  <div id="stats-loading" class="stats-loading hidden">
+    <div class="spinner"></div>
+    <p>통계 계산 중...</p>
+  </div>
+
+  <!-- 데이터 없을 때 빈 상태 -->
+  <div id="stats-empty" class="empty-state hidden">
+    <span class="empty-state__icon">⛳</span>
+    <p>아직 라운드 기록이 없어요<br>첫 번째 라운드를 시작해보세요!</p>
+  </div>
+
+  <!-- 통계 콘텐츠 (데이터 있을 때만 표시) -->
+  <div id="stats-content" class="hidden">
+
+    <!-- ① 핵심 지표 KPI 카드 4개 (2x2 그리드) -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon">🎯</div>
+        <div class="kpi-value" id="kpi-avg-score">-</div>
+        <div class="kpi-label">평균 스코어</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🏌️</div>
+        <div class="kpi-value" id="kpi-avg-putts">-</div>
+        <div class="kpi-label">홀당 평균 퍼팅</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🌿</div>
+        <div class="kpi-value" id="kpi-fairway">-%</div>
+        <div class="kpi-label">페어웨이 안착률</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🟢</div>
+        <div class="kpi-value" id="kpi-gir">-%</div>
+        <div class="kpi-label">그린 적중률 GIR</div>
+      </div>
+    </div>
+
+    <!-- ② 핸디캡 카드 (최근 20라운드 기준 자동 계산) -->
+    <div class="handicap-card">
+      <div>
+        <div class="handicap-card__label">예상 핸디캡</div>
+        <div class="handicap-card__note" id="handicap-note">최근 20라운드 기준</div>
+      </div>
+      <div class="handicap-card__value" id="handicap-value">-</div>
+    </div>
+
+    <!-- ③ 스코어 변화 꺾은선 그래프 + 추세선 -->
+    <div class="chart-card">
+      <div class="chart-card__title">📈 스코어 변화</div>
+      <div class="chart-card__meta">
+        <span id="stat-best">최고 <strong>-</strong></span>
+        <span id="stat-worst">최저 <strong>-</strong></span>
+        <span class="trend-badge">- - 추세선</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart-score-trend"></canvas>
+      </div>
+    </div>
+
+    <!-- ④ 스코어 분포 도넛 차트 (이글/버디/파/보기/더블/트리플) -->
+    <div class="chart-card">
+      <div class="chart-card__title">🍩 스코어 분포</div>
+      <div class="chart-row">
+        <div class="chart-wrap chart-wrap--donut">
+          <canvas id="chart-score-dist"></canvas>
+        </div>
+        <div class="dist-legend" id="dist-legend"></div>
+      </div>
+    </div>
+
+    <!-- ⑤ 홀별 평균 파 대비 스코어 바 차트 -->
+    <div class="chart-card">
+      <div class="chart-card__title">⛳ 홀별 파 대비 평균 스코어</div>
+      <div class="chart-card__meta">
+        <span class="badge-weak">약점홀 TOP3</span>
+        <span class="badge-strong">강점홀 TOP3</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart-hole-avg"></canvas>
+      </div>
+    </div>
+
+    <!-- ⑥ 퍼팅 분석: 변화 추이 + 1/2/3+ 분포 -->
+    <div class="chart-card">
+      <div class="chart-card__title">🏌️ 퍼팅 분석</div>
+      <div class="chart-wrap">
+        <canvas id="chart-putt-trend"></canvas>
+      </div>
+      <div style="height:14px"></div>
+      <div class="chart-row">
+        <div class="chart-wrap chart-wrap--donut">
+          <canvas id="chart-putt-dist"></canvas>
+        </div>
+        <div class="dist-legend" id="putt-legend"></div>
+      </div>
+    </div>
+
+    <!-- ⑦ 드라이버 방향 분석 + 페어웨이 안착률 변화 -->
+    <div class="chart-card">
+      <div class="chart-card__title">💨 드라이버 방향 분석</div>
+      <div class="chart-row">
+        <div class="chart-wrap chart-wrap--donut">
+          <canvas id="chart-driver-dist"></canvas>
+        </div>
+        <div class="dist-legend" id="driver-legend"></div>
+      </div>
+      <div style="height:14px"></div>
+      <div class="chart-card__title" style="font-size:0.85rem;margin-bottom:8px">
+        페어웨이 안착률 변화
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart-fairway-trend"></canvas>
+      </div>
+    </div>
+
+    <!-- ⑧ 골프장별 평균 스코어 비교 -->
+    <div class="chart-card">
+      <div class="chart-card__title">🏌️‍♂️ 골프장별 평균 스코어</div>
+      <div class="course-stats-list" id="course-stats-list">
+        <!-- JS로 렌더링 -->
+      </div>
+    </div>
+
+    <!-- Phase 3 ⑨: 오늘의 AI 연습 조언 -->
+    <div class="chart-card">
+      <div class="chart-card__title">🤖 오늘의 AI 연습 조언</div>
+      <p class="ai-feature-desc">최근 3라운드 데이터 기반 맞춤 연습 조언 · 하루 1회</p>
+      <button class="btn-ai-feature" id="btn-practice-advice">🤖 연습 조언 받기</button>
+      <div class="ai-loading hidden" id="practice-loading">
+        <div class="spinner" style="width:28px;height:28px;border-width:3px"></div>
+        <span>조언 생성 중...</span>
+      </div>
+      <div class="ai-result-card hidden" id="practice-result">
+        <div class="ai-result-card__body" id="practice-result-body"></div>
+      </div>
+    </div>
+
+    <!-- Phase 3 ⑩: 월간 AI 리포트 -->
+    <div class="chart-card" style="margin-bottom:16px">
+      <div class="chart-card__title">📊 월간 AI 리포트</div>
+      <p class="ai-feature-desc">지난달 전체 데이터 AI 분석 · 월 2회 생성 가능</p>
+      <button class="btn-ai-feature" id="btn-monthly-report">📊 월간 리포트 생성</button>
+      <div class="ai-loading hidden" id="monthly-loading">
+        <div class="spinner" style="width:28px;height:28px;border-width:3px"></div>
+        <span>리포트 생성 중...</span>
+      </div>
+      <div class="ai-result-card hidden" id="monthly-result">
+        <div class="ai-result-card__body" id="monthly-result-body"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===========================
+     화면 9: AI 골프 코치 채팅 (Phase 3)
+     ========================= -->
+<div id="screen-ai-coach" class="screen hidden has-nav">
+
+  <!-- 헤더 -->
+  <div class="page-header">
+    <div style="width:40px"></div>
+    <span class="page-header__title">🤖 AI 골프 코치</span>
+    <button class="btn-new-chat" id="btn-new-chat" title="대화 초기화">🔄</button>
+  </div>
+
+  <!-- 일일 사용 제한 표시 -->
+  <div class="chat-limit-bar" id="chat-limit-bar">
+    <span id="chat-limit-text">오늘 남은 대화: 10회</span>
+  </div>
+
+  <!-- 채팅 메시지 영역 -->
+  <div class="chat-messages" id="chat-messages">
+    <!-- 첫 인삿말 (항상 표시) -->
+    <div class="chat-bubble chat-bubble--ai">
+      <div class="chat-bubble__avatar">🤖</div>
+      <div class="chat-bubble__content">
+        <p>안녕하세요! 저는 당신의 개인 AI 골프 코치입니다.</p>
+        <p>최근 라운드 데이터를 분석해서 맞춤 조언을 드릴게요. 무엇이든 물어보세요! ⛳</p>
+        <p class="chat-bubble__examples">
+          예: "드라이버가 자꾸 왼쪽으로 가요" · "퍼팅을 줄이려면?" · "이번 달 평가해줘"
+        </p>
+      </div>
+    </div>
+    <!-- 추가 메시지는 JS로 렌더링 -->
+  </div>
+
+  <!-- 채팅 입력 바 (화면 하단 고정) -->
+  <div class="chat-input-bar">
+    <input type="text" id="chat-input"
+      class="chat-input"
+      placeholder="코치에게 질문하세요..."
+      maxlength="200" />
+    <button class="btn-chat-send" id="btn-chat-send">전송</button>
+  </div>
+
+</div>
+
+<!-- ===========================
+     하단 탭바 내비게이션 (Phase 3: 5탭으로 확장)
+     ========================= -->
+<nav id="bottom-nav" class="hidden">
+  <button class="nav-tab active" data-tab="home">
+    <span class="nav-tab__icon">🏠</span>
+    <span class="nav-tab__label">홈</span>
+  </button>
+  <button class="nav-tab" data-tab="round">
+    <span class="nav-tab__icon">⛳</span>
+    <span class="nav-tab__label">라운드</span>
+  </button>
+  <button class="nav-tab" data-tab="coach">
+    <span class="nav-tab__icon">🤖</span>
+    <span class="nav-tab__label">AI코치</span>
+  </button>
+  <button class="nav-tab" data-tab="stats">
+    <span class="nav-tab__icon">📊</span>
+    <span class="nav-tab__label">통계</span>
+  </button>
+  <button class="nav-tab" data-tab="history">
+    <span class="nav-tab__icon">📋</span>
+    <span class="nav-tab__label">히스토리</span>
+  </button>
+</nav>
+
+<!-- ===========================
+     토스트 알림
+     ========================= -->
+<div id="toast"></div>
+
+<!-- ===========================
+     JavaScript 파일 로드
+     (firebase-config.js 먼저, script.js 나중에)
+     ========================= -->
+<script src="firebase-config.js"></script>
+<script src="script.js"></script>
+
+<!-- 서비스 워커 등록 (PWA 오프라인 지원) -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('/sw.js')
+        .then(function(reg) {
+          console.log('[PWA] 서비스 워커 등록 완료:', reg.scope);
+        })
+        .catch(function(err) {
+          console.warn('[PWA] 서비스 워커 등록 실패:', err);
+        });
+    });
+  }
+</script>
+
+</body>
+</html>
