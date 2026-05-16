@@ -1,0 +1,13 @@
+# API 키 등 민감한 환경변수 파일 (절대 커밋 금지)
+functions/.env
+functions/.env.local
+
+# Node 모듈
+node_modules/
+functions/node_modules/
+
+# Firebase 캐시
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
