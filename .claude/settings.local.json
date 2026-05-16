@@ -8,7 +8,8 @@
       "Bash(curl *)",
       "Bash(start *)",
       "Bash(node --check \"C:\\\\Users\\\\chsy6\\\\workspace\\\\Golf_rounding\\\\script.js\")",
-      "Bash(firebase *)"
+      "Bash(firebase *)",
+      "Bash(git ls-remote *)"
     ]
   }
 }
